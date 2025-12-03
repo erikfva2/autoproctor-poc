@@ -1,0 +1,158 @@
+<div class="exam-container">
+  <div class="header">
+    <h1>AutoProctor Exam Demo</h1>
+    <div class="test-id-display" *ngIf="testAttemptId">
+      Test Attempt ID: <strong>{{ testAttemptId }}</strong>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Initializing AutoProctor...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-message" *ngIf="error">
+    <strong>Error:</strong> {{ error }}
+  </div>
+
+  <!-- Pre-Exam: Start Screen -->
+  <div class="start-screen" *ngIf="!isLoading && !error && !examStarted">
+    <div class="welcome-card">
+      <h2>Welcome to the Proctored Exam</h2>
+      <p>This is a demonstration of AutoProctor's proctoring capabilities.</p>
+      
+      <div class="exam-info">
+        <h3>Exam Details:</h3>
+        <ul>
+          <li><strong>Questions:</strong> {{ questions.length }}</li>
+          <li><strong>Duration:</strong> Untimed (Demo)</li>
+          <li><strong>Proctoring:</strong> Enabled</li>
+        </ul>
+      </div>
+
+      <div class="proctoring-features">
+        <h3>Active Proctoring Features:</h3>
+        <ul>
+          <li>✓ Tab switching detection</li>
+          <li>✓ Multiple face detection</li>
+          <li>✓ Audio monitoring</li>
+          <li>✓ Copy/paste detection</li>
+        </ul>
+      </div>
+
+      <button 
+        id="btn-start" 
+        class="btn-primary btn-large"
+        (click)="startExam()">
+        Start Proctored Exam
+      </button>
+    </div>
+  </div>
+
+  <!-- During Exam: Question Display -->
+  <div class="exam-active" *ngIf="examStarted && !examCompleted && !isLoading && !error">
+    <!-- Proctoring Status Bar -->
+    <div class="proctoring-status-bar">
+      <div class="status-indicator" [class.active]="isProctoringStarted">
+        <span class="status-dot"></span>
+        <span id="ap-test-proctoring-status">{{ proctoringStatus }}</span>
+      </div>
+      <button 
+        id="btn-stop" 
+        class="btn-danger btn-small"
+        (click)="stopExam()">
+        Emergency Stop
+      </button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-section">
+      <div class="progress-info">
+        <span>Question {{ currentQuestionIndex + 1 }} of {{ questions.length }}</span>
+        <span>Answered: {{ answeredCount }} / {{ questions.length }}</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progress"></div>
+      </div>
+    </div>
+
+    <!-- Question Card -->
+    <div class="question-card" *ngIf="currentQuestion">
+      <div class="question-header">
+        <span class="question-number">Question {{ currentQuestionIndex + 1 }}</span>
+        <span class="answered-badge" *ngIf="isAnswered(currentQuestion.id)">✓ Answered</span>
+      </div>
+
+      <div class="question-text">
+        {{ currentQuestion.question }}
+      </div>
+
+      <div class="options-list">
+        <div 
+          *ngFor="let option of currentQuestion.options; let i = index"
+          class="option-item"
+          [class.selected]="getSelectedAnswer(currentQuestion.id) === i"
+          (click)="selectAnswer(i)">
+          <div class="option-radio">
+            <span class="radio-circle" [class.checked]="getSelectedAnswer(currentQuestion.id) === i"></span>
+          </div>
+          <div class="option-text">
+            <span class="option-label">{{ getOptionLabel(i) }}.</span>
+            {{ option }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="navigation-controls">
+      <button 
+        class="btn-secondary"
+        (click)="previousQuestion()"
+        [disabled]="currentQuestionIndex === 0">
+        ← Previous
+      </button>
+
+      <button 
+        class="btn-secondary"
+        *ngIf="currentQuestionIndex < questions.length - 1"
+        (click)="nextQuestion()">
+        Next →
+      </button>
+
+      <button 
+        class="btn-primary"
+        *ngIf="currentQuestionIndex === questions.length - 1"
+        (click)="completeExam()"
+        [disabled]="answeredCount < questions.length">
+        Complete Exam
+      </button>
+    </div>
+  </div>
+
+  <!-- Post-Exam: Completion Screen -->
+  <div class="completion-screen" *ngIf="examCompleted && !isLoading">
+    <div class="completion-card">
+      <div class="completion-icon">✓</div>
+      <h2>Exam Completed!</h2>
+      <p>Your exam has been submitted and proctoring has stopped.</p>
+      
+      <div class="exam-summary">
+        <h3>Summary:</h3>
+        <ul>
+          <li><strong>Questions Answered:</strong> {{ answeredCount }} / {{ questions.length }}</li>
+          <li><strong>Test Attempt ID:</strong> {{ testAttemptId }}</li>
+        </ul>
+      </div>
+
+      <p class="report-info">
+        The proctoring report will be displayed below once it's ready.
+      </p>
+    </div>
+  </div>
+
+  <!-- AutoProctor Report Container -->
+  <div id="ap-report-tab-container" class="report-container"></div>
+</div>
